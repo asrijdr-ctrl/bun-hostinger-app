@@ -3,17 +3,19 @@ const TARGET = "http://127.0.0.1:8080";
 
 const server = Bun.serve({
   port,
-    async fetch(req) {
-    const incoming = new URL(req.url);
-    const targetUrl = new URL(incoming.pathname + incoming.search, TARGET);
+  async fetch(req) {
+    const url = new URL(req.url);
+    const targetUrl = new URL(url.pathname + url.search, DASHBOARD_TARGET);
 
     const headers = new Headers(req.headers);
-    headers.set("host", targetUrl.host);
+    // Preserve the original Host header so AGENT_ALLOWED_ORIGINS validation passes
+    headers.set("Host", url.host);
+    headers.set("X-Forwarded-Proto", url.protocol.replace(":", ""));
 
-    return fetch(targetUrl, {
+    return fetch(targetUrl.toString(), {
       method: req.method,
       headers,
-      body: req.method === "GET" || req.method === "HEAD" ? undefined : req.body,
+      body: req.body,
       redirect: "manual",
     });
   },
