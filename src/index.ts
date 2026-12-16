@@ -14,7 +14,7 @@ try {
   },
   stdout: "inherit",
   stderr: "inherit",
-});
+  });
 } catch (err) {
   console.error(err);
   if (err instanceof AggregateError) {
