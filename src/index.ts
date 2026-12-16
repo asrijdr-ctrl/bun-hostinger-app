@@ -1,24 +1,17 @@
-const port = Number(process.env.PORT) || 3000;
-const DASHBOARD_TARGET = "http://127.0.0.1:8080";
+import { spawn } from "bun";
 
-const server = Bun.serve({
-  port,
-  async fetch(req) {
-    const url = new URL(req.url);
-    const targetUrl = new URL(url.pathname + url.search, DASHBOARD_TARGET);
+const port = process.env.PORT || "8080";
+const bunqueueUrl = process.env.BUNQUEUE_URL || "http://127.0.0.1:6790";
 
-    const headers = new Headers(req.headers);
-    // Preserve the original Host header so AGENT_ALLOWED_ORIGINS validation passes
-    headers.set("Host", url.host);
-    headers.set("X-Forwarded-Proto", url.protocol.replace(":", ""));
+console.log(`Starting bunqueue-dashboard on port ${port} -> ${bunqueueUrl}`);
 
-    return fetch(targetUrl.toString(), {
-      method: req.method,
-      headers,
-      body: req.body,
-      redirect: "manual",
-    });
+const proc = spawn(["bunx", "bunqueue-dashboard", "--port", port, "--host", "0.0.0.0"], {
+  env: {
+    ...process.env,
+    BUNQUEUE_URL: bunqueueUrl,
   },
+  stdout: "inherit",
+  stderr: "inherit",
 });
 
-console.log(`Server berjalan di port ${server.port}`);
+await proc.exited;
