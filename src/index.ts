@@ -5,7 +5,9 @@ const bunqueueUrl = process.env.BUNQUEUE_URL || "http://127.0.0.1:6790";
 
 console.log(`Starting bunqueue-dashboard on port ${port} -> ${bunqueueUrl}`);
 
-const proc = spawn(["bunx", "bunqueue-dashboard", "--port", port, "--host", "http://127.0.0.1:6790"], {
+try {
+  // proses build
+  const proc = spawn(["bunx", "bunqueue-dashboard", "--port", port, "--host", "http://127.0.0.1:6790"], {
   env: {
     ...process.env,
     BUNQUEUE_URL: bunqueueUrl,
@@ -13,5 +15,10 @@ const proc = spawn(["bunx", "bunqueue-dashboard", "--port", port, "--host", "htt
   stdout: "inherit",
   stderr: "inherit",
 });
-
-await proc.exited;
+} catch (err) {
+  console.error(err);
+  if (err instanceof AggregateError) {
+    for (const e of err.errors) console.error(e);
+  }
+  await proc.exited;
+}
