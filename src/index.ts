@@ -1,5 +1,5 @@
 const port = Number(process.env.PORT) || 3000;
-const TARGET = "http://127.0.0.1:8080";
+const DASHBOARD_TARGET = "http://127.0.0.1:8080";
 
 const server = Bun.serve({
   port,
