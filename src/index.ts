@@ -1,21 +1,20 @@
 const port = Number(process.env.PORT) || 3000;
+const TARGET = "http://127.0.0.1:8080";
 
 const server = Bun.serve({
   port,
-  fetch(req) {
-    const url = new URL(req.url);
+    async fetch(req) {
+    const incoming = new URL(req.url);
+    const targetUrl = new URL(incoming.pathname + incoming.search, TARGET);
 
-    if (url.pathname === "/api/status") {
-      return Response.json({
-        status: "ok",
-        runtime: "Bun",
-        bunVersion: Bun.version,
-        timestamp: new Date().toISOString(),
-      });
-    }
+    const headers = new Headers(req.headers);
+    headers.set("host", targetUrl.host);
 
-    return new Response("Halo! Aplikasi Bun berhasil berjalan di Hostinger.", {
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    return fetch(targetUrl, {
+      method: req.method,
+      headers,
+      body: req.method === "GET" || req.method === "HEAD" ? undefined : req.body,
+      redirect: "manual",
     });
   },
 });
