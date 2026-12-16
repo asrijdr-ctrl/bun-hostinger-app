@@ -10,10 +10,10 @@ try {
   const proc = spawn(["bunx", "bunqueue-dashboard", "--port", port, "--host", "http://127.0.0.1:6790"], {
   env: {
     ...process.env,
-    BUNQUEUE_URL: bunqueueUrl,
+    BUNQUEUE_URL: bunqueueUrl
   },
   stdout: "inherit",
-  stderr: "inherit",
+  stderr: "inherit"
   });
 } catch (err) {
   console.error(err);
