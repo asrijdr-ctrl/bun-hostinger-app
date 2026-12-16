@@ -9,6 +9,7 @@
   "dependencies": {
     "bun": "^1.4.5",
     "bunqueue": "latest",
+    "bunqueue-dashboard": "latest",
     "lodash": "github:lodash/lodash"
   },
   "devDependencies": {
